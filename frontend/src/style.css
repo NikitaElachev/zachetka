@@ -1,0 +1,163 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f7fa;
+  color: #213142;
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: #203b4c;
+  color: white;
+  padding: 12px 30px;
+}
+header strong {
+  font-size: 23px;
+  margin-right: auto;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: 90vh;
+}
+nav {
+  padding: 20px 12px;
+  background: white;
+  border-right: 1px solid #dce2e8;
+}
+button {
+  font: inherit;
+  color: #fff;
+  background: #23675e;
+  padding: 7px 15px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+nav button,
+.home button,
+td button {
+  background: white;
+  color: #254f51;
+  border: 1px solid #d4dfe0;
+}
+nav button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 0 0 6px;
+  border-color: transparent;
+}
+nav button[aria-current] {
+  background: #dceeea;
+  font-weight: 600;
+}
+main {
+  padding: 25px 36px;
+  overflow: auto;
+}
+h1 {
+  margin: 0 0 20px;
+  font-size: 30px;
+}
+h2 {
+  margin-top: 0;
+  font-size: 21px;
+}
+.login {
+  max-width: 450px;
+  margin: 7vh auto;
+}
+form,
+.toolbar,
+.home {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  border: 1px solid #d9e1e5;
+}
+label {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  color: #36505d;
+}
+input,
+select {
+  font: inherit;
+  padding: 7px;
+  border: 1px solid #acbac0;
+  border-radius: 4px;
+  max-width: 100%;
+  background: white;
+}
+input:user-invalid,
+select:user-invalid {
+  border: 2px solid #aa3232;
+}
+.fields,
+.home {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+.toolbar {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+}
+.toolbar label {
+  margin: 0;
+}
+fieldset {
+  padding: 0;
+  border: 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+th,
+td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #dee4e6;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+th {
+  background: #e6eef0;
+}
+[role="alert"] {
+  color: #9d2626;
+}
+@media (max-width: 750px) {
+  .layout {
+    display: block;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+  nav button {
+    width: auto;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  main {
+    padding: 16px;
+  }
+}
