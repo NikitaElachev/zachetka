@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 112NbopJViMiaJn4xUHzWjfdguCkDmrwED1z37VARDU9TRqGEBiE8HXgyrVN5ig
+\restrict 6wBojkSIF1Jtd1Z6dRnaHfDnxAZz2HSSDapebWRT3NNNfoWf0tDBl0kp64gLwHt
 
 -- Dumped from database version 18.6 (Debian 18.6-1.pgdg13+2)
 -- Dumped by pg_dump version 18.6 (Debian 18.6-1.pgdg13+2)
@@ -743,6 +743,17 @@ ALTER TABLE public.grade_journal ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTIT
 
 
 --
+-- Name: schema_migrations; Type: TABLE; Schema: public; Owner: zachetka
+--
+
+CREATE TABLE public.schema_migrations (
+    version character varying NOT NULL
+);
+
+
+ALTER TABLE public.schema_migrations OWNER TO zachetka;
+
+--
 -- Name: specialty_id_seq; Type: SEQUENCE; Schema: public; Owner: zachetka
 --
 
@@ -862,6 +873,14 @@ ALTER TABLE ONLY public.grade_journal
 
 
 --
+-- Name: schema_migrations schema_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: zachetka
+--
+
+ALTER TABLE ONLY public.schema_migrations
+    ADD CONSTRAINT schema_migrations_pkey PRIMARY KEY (version);
+
+
+--
 -- Name: specialty specialty_code_key; Type: CONSTRAINT; Schema: public; Owner: zachetka
 --
 
@@ -942,6 +961,13 @@ CREATE INDEX student_form_idx ON public.student USING btree (study_form);
 --
 
 CREATE INDEX student_group_idx ON public.student USING btree (group_id);
+
+
+--
+-- Name: student_surname_first_name_idx; Type: INDEX; Schema: public; Owner: zachetka
+--
+
+CREATE INDEX student_surname_first_name_idx ON public.student USING btree (surname, first_name);
 
 
 --
@@ -1081,5 +1107,5 @@ ALTER TABLE ONLY public.user_session
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 112NbopJViMiaJn4xUHzWjfdguCkDmrwED1z37VARDU9TRqGEBiE8HXgyrVN5ig
+\unrestrict 6wBojkSIF1Jtd1Z6dRnaHfDnxAZz2HSSDapebWRT3NNNfoWf0tDBl0kp64gLwHt
 
