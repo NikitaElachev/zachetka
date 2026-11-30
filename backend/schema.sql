@@ -250,7 +250,7 @@ for each row execute function book.check_grade();
 create or replace trigger audit_change after insert or update on account
 for each row execute function book.audit_change();
 create or replace function book.count_students(form text) returns bigint language sql stable as $$
-    select count(*) + 1 from student where study_form=form;
+    select count(*) from student where study_form=form;
 $$;
 create or replace function book.discipline_report(search text)
 returns table(discipline text, specialty text, semester integer, hours integer, assessment text)
