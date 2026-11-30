@@ -331,6 +331,11 @@ def discipline_names(user=Depends(current_user)):
     ]
 
 
+@router.get("/statistics/study-forms")
+def study_form_totals(user=Depends(current_user)):
+    return read_rows("SELECT * FROM book.study_form_totals ORDER BY study_form")
+
+
 @router.get("/disciplines/count")
 def discipline_count(user=Depends(current_user)):
     with connect() as conn:
