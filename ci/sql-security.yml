@@ -1,0 +1,11 @@
+rules:
+  - id: grant-all-to-public
+    languages: [regex]
+    severity: ERROR
+    message: Проверьте выдачу всех прав роли PUBLIC.
+    pattern-regex: '(?is)\bGRANT\s+ALL(?:\s+PRIVILEGES)?\s+ON\b[^;]*?\bTO\s+PUBLIC\b'
+  - id: security-definer
+    languages: [regex]
+    severity: ERROR
+    message: Проверьте необходимость выполнения функции с правами владельца.
+    pattern-regex: '(?i)\bSECURITY\s+DEFINER\b'
