@@ -32,7 +32,7 @@ async def invalid_input(request: Request, error: RequestValidationError):
 
 @app.get("/api/health")
 def health():
-    return {"status": "not ok", "system": "Зачетка"}
+    return {"status": "ok", "system": "Зачетка"}
 
 
 static = Path(__file__).with_name("static")
