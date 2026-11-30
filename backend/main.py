@@ -1,15 +1,33 @@
-import os
+from contextlib import asynccontextmanager
+from pathlib import Path
 
-import psycopg
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="АС «Зачетка»")
+import records
+import security
+from db import initialize
 
 
-def db():
-    conn = psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
-    conn.execute("CREATE TABLE IF NOT EXISTS discipline (name text PRIMARY KEY)")
-    return conn
+@asynccontextmanager
+async def lifespan(app):
+    initialize()
+    yield
+
+
+app = FastAPI(title="АС «Зачётка»", lifespan=lifespan)
+app.include_router(security.router)
+app.include_router(records.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, error: RequestValidationError):
+    fields = [str(issue["loc"][-1]) for issue in error.errors()]
+    return JSONResponse(
+        status_code=422, content={"detail": "Проверьте поля: " + ", ".join(fields)}
+    )
 
 
 @app.get("/api/health")
@@ -17,15 +35,6 @@ def health():
     return {"status": "ok", "system": "Зачетка"}
 
 
-@app.get("/api/disciplines")
-def list_disciplines():
-    with db() as conn:
-        rows = conn.execute("SELECT name FROM discipline ORDER BY name")
-        return [row[0] for row in rows]
-
-
-@app.post("/api/disciplines")
-def add_discipline(name: str):
-    with db() as conn:
-        conn.execute("INSERT INTO discipline (name) VALUES (%s)", (name,))
-    return {"added": name}
+static = Path(__file__).with_name("static")
+if static.is_dir():
+    app.mount("/", StaticFiles(directory=static, html=True), name="frontend")

@@ -1,0 +1,66 @@
+services:
+  zachetka_db:
+    image: postgres:18
+    volumes:
+      - ./volume/db:/var/lib/postgresql
+    environment:
+      POSTGRES_DB: zachetka
+      POSTGRES_USER: zachetka
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "zachetka", "-d", "zachetka"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  zachetka_api:
+    image: antonnest/zachetka:dev
+    environment:
+      PGHOST: zachetka_db
+      PGDATABASE: zachetka
+      PGUSER: zachetka
+      PGPASSWORD: ${DB_PASSWORD}
+    depends_on:
+      zachetka_db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: caddy:2-alpine
+    command: ["caddy", "reverse-proxy", "--from", "https://${APP_HOST:-localhost}", "--to", "http://zachetka_api:8000", "--internal-certs"]
+    ports:
+      - "${HTTPS_PORT:-8000}:443"
+    volumes:
+      - tls:/data
+    depends_on:
+      - zachetka_api
+    restart: unless-stopped
+
+  backup:
+    image: postgres:18
+    environment:
+      PGHOST: zachetka_db
+      PGDATABASE: zachetka
+      PGUSER: zachetka
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ${BACKUP_DIR:-./volume/backups}:/backups
+    depends_on:
+      zachetka_db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        while true; do
+          file="/backups/zachetka-$$(date -u +%Y%m%d-%H%M%S).dump"
+          pg_dump -Fc -f "$$file.tmp"
+          mv "$$file.tmp" "$$file"
+          find /backups -maxdepth 1 -name 'zachetka-*.dump' -type f -mtime +30 -delete
+          sleep 86400
+        done
+    restart: unless-stopped
+
+volumes:
+  tls:
