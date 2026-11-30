@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: lr7
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Set TEST_DB_PASSWORD}
+    volumes:
+      - ./tests/legacy.sql:/docker-entrypoint-initdb.d/01-legacy.sql:ro
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "lr7"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  tests:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:${TEST_DB_PASSWORD}@db/lr7
+    volumes:
+      - ./tests:/app/tests:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-ec", "pip install -q -r tests/requirements.txt && python -m pytest -p no:cacheprovider -v tests"]
